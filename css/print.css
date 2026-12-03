@@ -1,0 +1,43 @@
+/* Print Stylesheet for Money Receipt / Invoice Voucher */
+
+@media print {
+  body {
+    background: white !important;
+    color: black !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  /* Hide app navigation, main UI, notifications and non-receipt modals */
+  header,
+  footer,
+  main,
+  #authView,
+  #toastContainer,
+  .no-print,
+  .modal:not(#receiptModal) {
+    display: none !important;
+  }
+
+  #receiptModal {
+    position: static !important;
+    display: block !important;
+    background: transparent !important;
+    padding: 0 !important;
+  }
+
+  #receiptModal > div {
+    border: none !important;
+    box-shadow: none !important;
+    max-width: 100% !important;
+    width: 100% !important;
+    padding: 0 !important;
+  }
+
+  #receiptPrintArea {
+    width: 100% !important;
+    max-width: 650px !important;
+    margin: 0 auto !important;
+    padding: 24px !important;
+  }
+}
