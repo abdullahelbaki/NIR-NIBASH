@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="bn" class="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>নীড়নিবাস - আধুনিক রুম ও ফ্ল্যাট ম্যানেজমেন্ট সিস্টেম</title>
+  
+  <!-- Tailwind CSS & Chart.js CDNs -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  
+  <!-- Font Awesome & Google Fonts -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Modular CSS -->
+  <link rel="stylesheet" href="css/main.css">
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            primary: { 50: '#eef2ff', 100: '#e0e7ff', 500: '#6366f1', 600: '#4f46e5', 700: '#4338ca' },
+            accent: { emerald: '#10b981', amber: '#f59e0b', rose: '#f43f5e' }
+          },
+          fontFamily: {
+            sans: ['"Hind Siliguri"', '"Plus Jakarta Sans"', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 min-h-screen transition-colors duration-200 flex flex-col">
+
+  <!-- ==================== AUTHENTICATION SCREEN (LOGIN & SIGNUP) ==================== -->
+  <section id="authView" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-indigo-50 via-slate-50 to-purple-50 dark:from-slate-900 dark:via-slate-900 dark:to-indigo-950">
+    <div class="max-w-md w-full bg-white dark:bg-slate-800 rounded-3xl p-6 sm:p-8 border border-slate-200/80 dark:border-slate-700 shadow-2xl relative overflow-hidden">
+      <!-- Decorative badge -->
+      <div class="flex items-center gap-3 mb-6">
+        <div class="w-12 h-12 rounded-2xl bg-indigo-600 text-white flex items-center justify-center text-xl shadow-lg shadow-indigo-500/20">
+          <i class="fa-solid fa-hotel"></i>
+        </div>
+        <div>
+          <h1 class="text-2xl font-black bg-gradient-to-r from-indigo-600 to-violet-600 bg-clip-text text-transparent">নীড়নিবাস</h1>
+          <p class="text-xs text-slate-400 font-medium">রুম ও টেন্যান্ট ম্যানেজমেন্ট সিস্টেম</p>
+        </div>
+      </div>
+
+      <!-- Injected Login / Register Form Container -->
+      <div id="authFormContainer"></div>
+    </div>
+  </section>
+
+  <!-- ==================== MAIN AUTHENTICATED APP ==================== -->
+  <div id="mainApp" class="hidden flex-1 flex flex-col">
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-40 bg-white/80 dark:bg-slate-800/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-700 shadow-sm">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between h-16">
+          
+          <!-- Logo -->
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center text-white shadow-md shadow-indigo-500/20">
+              <i class="fa-solid fa-hotel text-lg"></i>
+            </div>
+            <div>
+              <span class="text-xl font-bold bg-gradient-to-r from-indigo-600 to-violet-600 bg-clip-text text-transparent">নীড়নিবাস</span>
+              <span class="hidden sm:inline-block text-xs text-slate-400 font-medium ml-2 px-2 py-0.5 bg-slate-100 dark:bg-slate-700 rounded-full">রুম ম্যানেজার</span>
+            </div>
+          </div>
+
+          <!-- Navigation Tabs (Desktop) -->
+          <nav id="headerNav" class="hidden md:flex items-center gap-1 bg-slate-100 dark:bg-slate-700/60 p-1 rounded-xl">
+            <button onclick="switchTab('dashboard')" id="nav-dashboard" class="tab-btn active px-4 py-2 rounded-lg text-sm font-semibold transition-all">
+              <i class="fa-solid fa-chart-pie mr-2"></i>ড্যাশবোর্ড
+            </button>
+            <button onclick="switchTab('rooms')" id="nav-rooms" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all">
+              <i class="fa-solid fa-door-open mr-2"></i>রুম ও ফ্ল্যাট
+            </button>
+            <button onclick="switchTab('tenants')" id="nav-tenants" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all">
+              <i class="fa-solid fa-users mr-2"></i>ভাড়াটিয়া
+            </button>
+            <button onclick="switchTab('billing')" id="nav-billing" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all">
+              <i class="fa-solid fa-file-invoice-dollar mr-2"></i>ভাড়া ও বিল
+            </button>
+            <button onclick="switchTab('maintenance')" id="nav-maintenance" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all">
+              <i class="fa-solid fa-screwdriver-wrench mr-2"></i>মেইনটেন্যান্স
+            </button>
+          </nav>
+
+          <!-- User Profile & Action Menu -->
+          <div class="flex items-center gap-2">
+            <!-- Theme Toggle -->
+            <button onclick="toggleDarkMode()" title="ডার্ক/লাইট মোড" class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700/60 transition-colors">
+              <i class="fa-solid fa-moon dark:hidden"></i>
+              <i class="fa-solid fa-sun hidden dark:inline-block text-amber-400"></i>
+            </button>
+
+            <!-- Data Settings Dropdown -->
+            <div class="relative">
+              <button onclick="toggleDataDropdown()" class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700/60 transition-colors" title="ব্যাকআপ সেটিংস">
+                <i class="fa-solid fa-sliders"></i>
+              </button>
+              <div id="dataDropdown" class="hidden absolute right-0 mt-2 w-52 bg-white dark:bg-slate-800 rounded-xl shadow-xl border border-slate-200 dark:border-slate-700 py-2 z-50">
+                <button onclick="handleExportBackup()" class="w-full text-left px-4 py-2 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center gap-2">
+                  <i class="fa-solid fa-download text-indigo-500"></i> ব্যাকআপ ডাউনলোড (JSON)
+                </button>
+                <label class="w-full text-left px-4 py-2 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center gap-2 cursor-pointer">
+                  <i class="fa-solid fa-upload text-emerald-500"></i> ব্যাকআপ রিস্টোর
+                  <input type="file" onchange="handleImportBackup(event)" accept=".json" class="hidden">
+                </label>
+                <div class="border-t border-slate-100 dark:border-slate-700 my-1"></div>
+                <button onclick="handleResetSampleData()" class="w-full text-left px-4 py-2 text-sm text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 flex items-center gap-2">
+                  <i class="fa-solid fa-rotate-left"></i> ডেমো ডেটা রিস্টোর
+                </button>
+              </div>
+            </div>
+
+            <!-- Current User Badge & Logout -->
+            <div class="flex items-center pl-2 border-l border-slate-200 dark:border-slate-700 gap-2">
+              <div class="hidden sm:block text-right">
+                <div id="headerUserName" class="text-xs font-bold leading-none text-slate-800 dark:text-slate-200">অ্যাডমিন</div>
+                <div id="headerUserRole" class="text-[10px] text-slate-400 leading-none mt-1">বাড়িওয়ালা</div>
+              </div>
+              <button onclick="AuthModule.handleLogout()" title="লগআউট" class="p-2.5 rounded-xl border border-rose-200 dark:border-rose-900/50 text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition-colors">
+                <i class="fa-solid fa-right-from-bracket"></i>
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Mobile Bottom Navigation -->
+      <div id="mobileNav" class="md:hidden border-t border-slate-200 dark:border-slate-700 bg-white/95 dark:bg-slate-800/95 fixed bottom-0 left-0 right-0 z-40 px-2 py-1 flex justify-around">
+        <button onclick="switchTab('dashboard')" id="mob-dashboard" class="mobile-tab-btn active flex flex-col items-center py-1 px-2 text-xs">
+          <i class="fa-solid fa-chart-pie text-base mb-1"></i>ড্যাশবোর্ড
+        </button>
+        <button onclick="switchTab('rooms')" id="mob-rooms" class="mobile-tab-btn flex flex-col items-center py-1 px-2 text-xs">
+          <i class="fa-solid fa-door-open text-base mb-1"></i>রুম
+        </button>
+        <button onclick="switchTab('tenants')" id="mob-tenants" class="mobile-tab-btn flex flex-col items-center py-1 px-2 text-xs">
+          <i class="fa-solid fa-users text-base mb-1"></i>ভাড়াটিয়া
+        </button>
+        <button onclick="switchTab('billing')" id="mob-billing" class="mobile-tab-btn flex flex-col items-center py-1 px-2 text-xs">
+          <i class="fa-solid fa-file-invoice-dollar text-base mb-1"></i>বিল
+        </button>
+        <button onclick="switchTab('maintenance')" id="mob-maintenance" class="mobile-tab-btn flex flex-col items-center py-1 px-2 text-xs">
+          <i class="fa-solid fa-screwdriver-wrench text-base mb-1"></i>সার্ভিস
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 mb-16 md:mb-6">
+
+      <!-- ==================== TAB 1: DASHBOARD ==================== -->
+      <section id="tab-content-dashboard" class="space-y-6">
+        
+        <!-- Welcome Banner -->
+        <div class="bg-gradient-to-r from-indigo-600 via-indigo-700 to-purple-700 rounded-3xl p-6 md:p-8 text-white shadow-xl shadow-indigo-600/10 relative overflow-hidden">
+          <div class="absolute -right-10 -bottom-10 opacity-10 text-white pointer-events-none">
+            <i class="fa-solid fa-building text-[220px]"></i>
+          </div>
+          <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <div class="inline-flex items-center gap-2 px-3 py-1 bg-white/15 backdrop-blur-md rounded-full text-xs font-semibold uppercase tracking-wider mb-3">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                লাইভ ওভারভিউ
+              </div>
+              <h1 class="text-2xl md:text-3xl font-bold">বাড়ি ও রুম ম্যানেজমেন্ট ড্যাশবোর্ড</h1>
+              <p class="text-indigo-100 text-sm mt-1 max-w-xl">আপনার ফ্ল্যাট, ভাড়াটিয়া, মাসিক ভাড়া ও ইউটিলিটি বিলের সার্বিক পরিস্থিতি এক নজরে দেখুন।</p>
+            </div>
+            <div class="flex items-center gap-3">
+              <button onclick="BillingModule.batchGeneratePrompt()" class="px-4 py-2.5 bg-white text-indigo-700 hover:bg-indigo-50 font-semibold text-sm rounded-xl shadow-md transition-all flex items-center gap-2">
+                <i class="fa-solid fa-calendar-plus"></i> চলতি মাসের বিল জেনারেট
+              </button>
+              <button onclick="AppHelpers.openModal('addRoomModal')" class="px-4 py-2.5 bg-indigo-500/40 hover:bg-indigo-500/60 border border-white/20 text-white font-semibold text-sm rounded-xl transition-all flex items-center gap-2">
+                <i class="fa-solid fa-plus"></i> নতুন রুম
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Key Metrics KPI Cards -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5">
+          <div class="bg-white dark:bg-slate-800 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-700 shadow-sm flex items-center justify-between">
+            <div>
+              <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">মোট রুম / ফ্ল্যাট</p>
+              <h3 id="kpi-total-rooms" class="text-2xl md:text-3xl font-extrabold mt-1 text-slate-900 dark:text-white">০</h3>
+              <p class="text-xs text-slate-500 mt-1">ভাড়া: <span id="kpi-occupied-rooms" class="text-emerald-600 font-bold">০</span> | খালি: <span id="kpi-vacant-rooms" class="text-amber-600 font-bold">০</span></p>
+            </div>
+            <div class="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-xl">
+              <i class="fa-solid fa-door-open"></i>
+            </div>
+          </div>
+
+          <div class="bg-white dark:bg-slate-800 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-700 shadow-sm flex items-center justify-between">
+            <div>
+              <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">বর্তমান ভাড়াটিয়া</p>
+              <h3 id="kpi-total-tenants" class="text-2xl md:text-3xl font-extrabold mt-1 text-slate-900 dark:text-white">০</h3>
+              <p class="text-xs text-slate-500 mt-1">মোট মেম্বার: <span id="kpi-total-members" class="font-bold">০</span> জন</p>
+            </div>
+            <div class="w-12 h-12 rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-xl">
+              <i class="fa-solid fa-users"></i>
+            </div>
+          </div>
+
+          <div class="bg-white dark:bg-slate-800 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-700 shadow-sm flex items-center justify-between">
+            <div>
+              <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">চলতি মাসে আদায়</p>
+              <h3 id="kpi-collected-rent" class="text-2xl md:text-3xl font-extrabold mt-1 text-emerald-600 dark:text-emerald-400">৳ ০</h3>
+              <p class="text-xs text-emerald-600 mt-1 flex items-center gap-1 font-medium">
+                <i class="fa-solid fa-check-circle"></i> পরিশোধিত বিল
+              </p>
+            </div>
+            <div class="w-12 h-12 rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-xl">
+              <i class="fa-solid fa-hand-holding-dollar"></i>
+            </div>
+          </div>
+
+          <div class="bg-white dark:bg-slate-800 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-700 shadow-sm flex items-center justify-between">
+            <div>
+              <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">বকেয়া / বাকি</p>
+              <h3 id="kpi-due-rent" class="text-2xl md:text-3xl font-extrabold mt-1 text-rose-600 dark:text-rose-400">৳ ০</h3>
+              <p class="text-xs text-rose-500 mt-1 flex items-center gap-1 font-medium">
+                <i class="fa-solid fa-clock"></i> বকেয়া ইনভয়েস: <span id="kpi-due-count">০</span>টি
+              </p>
+            </div>
+            <div class="w-12 h-12 rounded-2xl bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 flex items-center justify-center text-xl">
+              <i class="fa-solid fa-circle-exclamation"></i>
+            </div>
+          </div>
+        </div>
+
+        <!-- Charts Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="lg:col-span-2 bg-white dark:bg-slate-800 p-6 rounded-2xl border border-slate-200/80 dark:border-slate-700 shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h2 class="text-lg font-bold">মাসিক ভাড়া ও ইউটিলিটি আদায়ের পরিসংখ্যান</h2>
+                <p class="text-xs text-slate-500">গত কয়েক মাসের আয় ও বকেয়ার বিবরণ</p>
+              </div>
+              <span class="text-xs bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 px-3 py-1 rounded-full font-medium">বাৎসরিক গ্রাফ</span>
+            </div>
+            <div class="h-64 relative">
+              <canvas id="monthlyRentChart"></canvas>
+            </div>
+          </div>
+
+          <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-slate-200/80 dark:border-slate-700 shadow-sm flex flex-col">
+            <div class="flex items-center justify-between mb-3">
+              <h2 class="text-lg font-bold">রুম অকুপেন্সি স্ট্যাটাস</h2>
+              <span id="occupancyRateBadge" class="text-xs font-bold text-emerald-600 bg-emerald-50 dark:bg-emerald-950 px-2.5 py-0.5 rounded-full">০% পূর্ণ</span>
+            </div>
+            <div class="h-44 relative mb-4">
+              <canvas id="occupancyChart"></canvas>
+            </div>
+            <div class="mt-auto pt-3 border-t border-slate-100 dark:border-slate-700/80 flex items-center justify-around text-xs">
+              <div class="text-center">
+                <span class="inline-block w-3 h-3 rounded-full bg-emerald-500 mr-1"></span>
+                <span class="text-slate-500">ভাড়া হয়েছে:</span>
+                <span id="chart-occupied-val" class="font-bold ml-1">০</span>
+              </div>
+              <div class="text-center">
+                <span class="inline-block w-3 h-3 rounded-full bg-amber-400 mr-1"></span>
+                <span class="text-slate-500">খালি আছে:</span>
+                <span id="chart-vacant-val" class="font-bold ml-1">০</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dashboard Summaries -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-slate-200/80 dark:border-slate-700 shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+              <h2 class="text-lg font-bold flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> বকেয়া ভাড়ার তালিকা
+              </h2>
+              <button onclick="switchTab('billing')" class="text-xs text-indigo-600 dark:text-indigo-400 hover:underline font-semibold">সব বিল দেখুন &rarr;</button>
+            </div>
+            <div id="dashboardDueList" class="space-y-3"></div>
+          </div>
+
+          <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-slate-200/80 dark:border-slate-700 shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+              <h2 class="text-lg font-bold flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> মেইনটেন্যান্স ও মেরামত রিকোয়েস্ট
+              </h2>
+              <button onclick="AppHelpers.openModal('addMaintenanceModal')" class="text-xs bg-amber-500 hover:bg-amber-600 text-white font-semibold px-3 py-1 rounded-lg">+ নতুন রিকোয়েস্ট</button>
+            </div>
+            <div id="dashboardMaintenanceList" class="space-y-3"></div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ==================== TAB 2: ROOMS & FLATS ==================== -->
+      <section id="tab-content-rooms" class="hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-slate-800 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-700 shadow-sm">
+          <div>
+            <h2 class="text-xl font-bold">রুম ও ফ্ল্যাট ব্যবস্থাপনা</h2>
+            <p class="text-xs text-slate-500">সবগুলো রুমের তালিকা, ভাড়া এবং ভাড়াটিয়া স্ট্যাটাস</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <div class="flex bg-slate-100 dark:bg-slate-700/60 p-1 rounded-xl text-xs font-semibold">
+              <button onclick="RoomsModule.filter('all')" id="room-filter-all" class="room-filter-btn active px-3 py-1.5 rounded-lg">সকল</button>
+              <button onclick="RoomsModule.filter('occupied')" id="room-filter-occupied" class="room-filter-btn px-3 py-1.5 rounded-lg">ভাড়া হওয়া</button>
+              <button onclick="RoomsModule.filter('vacant')" id="room-filter-vacant" class="room-filter-btn px-3 py-1.5 rounded-lg">খালি রুম</button>
+            </div>
+            <button onclick="AppHelpers.openModal('addRoomModal')" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-xl shadow-sm flex items-center gap-2">
+              <i class="fa-solid fa-plus"></i> নতুন রুম যোগ করুন
+            </button>
+          </div>
+        </div>
+        <div id="roomsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>
+      </section>
+
+      <!-- ==================== TAB 3: TENANTS ==================== -->
+      <section id="tab-content-tenants" class="hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-slate-800 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-700 shadow-sm">
+          <div>
+            <h2 class="text-xl font-bold">ভাড়াটিয়াদের তালিকা ও তথ্য</h2>
+            <p class="text-xs text-slate-500">ভাড়াটিয়ার ফোন নম্বর, NID, পরিবার ও চুক্তি তথ্য</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="relative">
+              <input type="text" oninput="TenantsModule.search(this.value)" placeholder="ভাড়াটিয়া খুঁজুন..." class="w-48 sm:w-64 pl-9 pr-3 py-2 text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <i class="fa-solid fa-search absolute left-3 top-2.5 text-slate-400 text-xs"></i>
+            </div>
+            <button onclick="AppHelpers.openModal('addTenantModal')" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-xl shadow-sm flex items-center gap-2">
+              <i class="fa-solid fa-user-plus"></i> নতুন ভাড়াটিয়া
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/80 dark:border-slate-700 shadow-sm overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+              <thead class="bg-slate-50 dark:bg-slate-900/50 text-slate-500 dark:text-slate-400 text-xs uppercase font-semibold border-b border-slate-200 dark:border-slate-700">
+                <tr>
+                  <th class="py-3.5 px-4">ভাড়াটিয়ার নাম</th>
+                  <th class="py-3.5 px-4">রুম/ফ্ল্যাট নং</th>
+                  <th class="py-3.5 px-4">যোগাযোগ</th>
+                  <th class="py-3.5 px-4">NID নম্বর</th>
+                  <th class="py-3.5 px-4">মাসিক ভাড়া</th>
+                  <th class="py-3.5 px-4">উঠেছেন</th>
+                  <th class="py-3.5 px-4">স্ট্যাটাস</th>
+                  <th class="py-3.5 px-4 text-right">অ্যাকশন</th>
+                </tr>
+              </thead>
+              <tbody id="tenantsTableBody" class="divide-y divide-slate-100 dark:divide-slate-700/60"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: BILLING ==================== -->
+      <section id="tab-content-billing" class="hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-slate-800 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-700 shadow-sm">
+          <div>
+            <h2 class="text-xl font-bold">ভাড়া ও ইউটিলিটি বিলিং</h2>
+            <p class="text-xs text-slate-500">মাসিক ইনভয়েস তৈরি, পেমেন্ট কালেকশন ও মানি রিসিট প্রিন্ট</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <select id="billMonthFilter" onchange="BillingModule.render(window.appData)" class="text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 font-medium"></select>
+            <select id="billStatusFilter" onchange="BillingModule.render(window.appData)" class="text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 font-medium">
+              <option value="all">সব স্ট্যাটাস</option>
+              <option value="unpaid">বকেয়া (Unpaid)</option>
+              <option value="paid">পরিশোধিত (Paid)</option>
+              <option value="partial">আংশিক (Partial)</option>
+            </select>
+            <button onclick="AppHelpers.openModal('createBillModal')" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-xl shadow-sm flex items-center gap-2">
+              <i class="fa-solid fa-file-invoice"></i> নতুন বিল বানান
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/80 dark:border-slate-700 shadow-sm overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+              <thead class="bg-slate-50 dark:bg-slate-900/50 text-slate-500 dark:text-slate-400 text-xs uppercase font-semibold border-b border-slate-200 dark:border-slate-700">
+                <tr>
+                  <th class="py-3.5 px-4">ইনভয়েস #</th>
+                  <th class="py-3.5 px-4">মাস</th>
+                  <th class="py-3.5 px-4">রুম নং</th>
+                  <th class="py-3.5 px-4">ভাড়াটিয়া</th>
+                  <th class="py-3.5 px-4">মূল ভাড়া</th>
+                  <th class="py-3.5 px-4">ইউটিলিটি</th>
+                  <th class="py-3.5 px-4">মোট বিল</th>
+                  <th class="py-3.5 px-4">জমা</th>
+                  <th class="py-3.5 px-4">বাকি</th>
+                  <th class="py-3.5 px-4">স্ট্যাটাস</th>
+                  <th class="py-3.5 px-4 text-right">রশিদ ও অ্যাকশন</th>
+                </tr>
+              </thead>
+              <tbody id="billingTableBody" class="divide-y divide-slate-100 dark:divide-slate-700/60"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 5: MAINTENANCE ==================== -->
+      <section id="tab-content-maintenance" class="hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-slate-800 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-700 shadow-sm">
+          <div>
+            <h2 class="text-xl font-bold">মেরামত ও রক্ষণাবেক্ষণ রিকোয়েস্ট</h2>
+            <p class="text-xs text-slate-500">রুমের সমস্যা, মেরামত খরচ এবং অগ্রগতি পর্যবেক্ষণ করুন</p>
+          </div>
+          <button onclick="AppHelpers.openModal('addMaintenanceModal')" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-xl shadow-sm flex items-center gap-2">
+            <i class="fa-solid fa-wrench"></i> নতুন রিকোয়েস্ট যোগ করুন
+          </button>
+        </div>
+        <div id="maintenanceGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+      </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-auto border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 py-4 text-center text-xs text-slate-500 dark:text-slate-400">
+      <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+        <p>নীড়নিবাস &copy; ২০২৬ | স্মার্ট রুম ও ফ্ল্যাট ম্যানেজমেন্ট সিস্টেম</p>
+        <p class="flex items-center gap-2">
+          <span class="inline-block w-2 h-2 rounded-full bg-emerald-500"></span>
+          অফলাইন রেডি &bull; লোকাল স্টোরেজে সংরক্ষিত &bull; মডুলার আর্কিটেকচার
+        </p>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- 1. Add / Edit Room Modal -->
+  <div id="addRoomModal" class="modal fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-800 rounded-3xl p-6 max-w-md w-full border border-slate-200 dark:border-slate-700 shadow-2xl relative">
+      <button onclick="AppHelpers.closeModal('addRoomModal')" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600">
+        <i class="fa-solid fa-xmark text-lg"></i>
+      </button>
+      <h3 id="roomModalTitle" class="text-lg font-bold mb-4">নতুন রুম / ফ্ল্যাট যুক্ত করুন</h3>
+      <form id="roomForm" onsubmit="RoomsModule.save(event)" class="space-y-4">
+        <input type="hidden" id="roomEditId" value="">
+        <div>
+          <label class="block text-xs font-semibold mb-1">রুম / ফ্ল্যাট নম্বর / নাম *</label>
+          <input type="text" id="roomNumberInput" required placeholder="উদাঃ 401, Flat-3B" class="w-full px-3.5 py-2 text-sm bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1">তলা / ফ্লোর</label>
+            <input type="text" id="roomFloorInput" placeholder="উদাঃ ৪র্থ তলা" class="w-full px-3.5 py-2 text-sm bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">ধরণ</label>
+            <select id="roomTypeInput" class="w-full px-3.5 py-2 text-sm bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="মাস্টার বেড">মাস্টার বেড</option>
+              <option value="সিঙ্গেল রুম">সিঙ্গেল রুম</option>
+              <option value="সম্পূর্ণ ফ্ল্যাট">সম্পূর্ণ ফ্ল্যাট</option>
+              <option value="ডাবল রুম">ডাবল রুম</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">মাসিক মূল ভাড়া (টাকা) *</label>
+          <input type="number" id="roomRentInput" required min="0" placeholder="উদাঃ ১২০০০" class="w-full px-3.5 py-2 text-sm bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">সুযোগ-সুবিধা ও বিবরণ</label>
+          <textarea id="roomDescInput" rows="2" placeholder="উদাঃ দক্ষিণমুখী, সংযুক্ত বারান্দা ও বাথরুম..." class="w-full px-3.5 py-2 text-sm bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="AppHelpers.closeModal('addRoomModal')" class="px-4 py-2 text-xs font-semibold rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100">বাতিল</button>
+          <button type="submit" class="px-5 py-2 text-xs font-semibold rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white shadow-md">সংরক্ষণ করুন</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 2. Add / Edit Tenant Modal -->
+  <div id="addTenantModal" class="modal fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-800 rounded-3xl p-6 max-w-lg w-full max-h-[90vh] overflow-y-auto border border-slate-200 dark:border-slate-700 shadow-2xl relative">
+      <button onclick="AppHelpers.closeModal('addTenantModal')" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600">
+        <i class="fa-solid fa-xmark text-lg"></i>
+      </button>
+      <h3 id="tenantModalTitle" class="text-lg font-bold mb-4">ভাড়াটিয়ার তথ্য যোগ করুন</h3>
+      <form id="tenantForm" onsubmit="TenantsModule.save(event)" class="space-y-4">
+        <input type="hidden" id="tenantEditId" value="">
+        <div>
+          <label class="block text-xs font-semibold mb-1">ভাড়াটিয়ার পুরো নাম *</label>
+          <input type="text" id="tenantNameInput" required placeholder="উদাঃ মোঃ রফিকুল ইসলাম" class="w-full px-3.5 py-2 text-sm bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1">বরাদ্দকৃত রুম *</label>
+            <select id="tenantRoomSelect" required class="w-full px-3.5 py-2 text-sm bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">মোবাইল নম্বর *</label>
+            <input type="tel" id="tenantPhoneInput" required placeholder="০১৭xxxxxxxx" class="w-full px-3.5 py-2 text-sm bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1">জাতীয় পরিচয়পত্র (NID) নম্বর</label>
+            <input type="text" id="tenantNidInput" placeholder="১০ বা ১৭ ডিজিট" class="w-full px-3.5 py-2 text-sm bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">পেশা</label>
+            <input type="text" id="tenantJobInput" placeholder="উদাঃ ব্যাংকার / ব্যবসায়ী" class="w-full px-3.5 py-2 text-sm bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none">
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1">সদস্য সংখ্যা</label>
+            <input type="number" id="tenantMembersInput" value="1" min="1" class="w-full px-3.5 py-2 text-sm bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">অগ্রিম জামানত</label>
+            <input type="number" id="tenantAdvanceInput" value="0" min="0" class="w-full px-3.5 py-2 text-sm bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">উঠার তারিখ *</label>
+            <input type="date" id="tenantStartDateInput" required class="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none">
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">জরুরি যোগাযোগ ও ঠিকানা</label>
+          <input type="text" id="tenantAddressInput" placeholder="জরুরি ফোন বা স্থায়ী ঠিকানা" class="w-full px-3.5 py-2 text-sm bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none">
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="AppHelpers.closeModal('addTenantModal')" class="px-4 py-2 text-xs font-semibold rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100">বাতিল</button>
+          <button type="submit" class="px-5 py-2 text-xs font-semibold rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white shadow-md">সংরক্ষণ করুন</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 3. Create Bill Modal -->
+  <div id="createBillModal" class="modal fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-800 rounded-3xl p-6 max-w-md w-full max-h-[90vh] overflow-y-auto border border-slate-200 dark:border-slate-700 shadow-2xl relative">
+      <button onclick="AppHelpers.closeModal('createBillModal')" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600">
+        <i class="fa-solid fa-xmark text-lg"></i>
+      </button>
+      <h3 class="text-lg font-bold mb-4">মাসিক ভাড়া ও ইউটিলিটি বিল তৈরি</h3>
+      <form id="billForm" onsubmit="BillingModule.save(event)" class="space-y-3.5">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1">রুম নির্বাচন *</label>
+            <select id="billRoomSelect" onchange="BillingModule.autoFillRoomDetails()" required class="w-full px-3.5 py-2 text-sm bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">মাসের নাম *</label>
+            <input type="month" id="billMonthInput" required class="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none">
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">ভাড়াটিয়ার নাম</label>
+          <input type="text" id="billTenantNameInput" readonly class="w-full px-3.5 py-2 text-sm bg-slate-100 dark:bg-slate-900/80 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700 rounded-xl cursor-not-allowed">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1">মূল ঘর ভাড়া *</label>
+            <input type="number" id="billRentAmount" oninput="BillingModule.calculateTotal()" required min="0" class="w-full px-3.5 py-2 text-sm bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">বিদ্যুৎ বিল</label>
+            <input type="number" id="billElectricityAmount" oninput="BillingModule.calculateTotal()" value="0" min="0" class="w-full px-3.5 py-2 text-sm bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none">
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="block text-xs font-semibold mb-1">গ্যাস বিল</label>
+            <input type="number" id="billGasAmount" oninput="BillingModule.calculateTotal()" value="0" min="0" class="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">পানি বিল</label>
+            <input type="number" id="billWaterAmount" oninput="BillingModule.calculateTotal()" value="0" min="0" class="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">সার্ভিস চার্জ</label>
+            <input type="number" id="billServiceAmount" oninput="BillingModule.calculateTotal()" value="0" min="0" class="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none">
+          </div>
+        </div>
+        <div class="p-3 bg-indigo-50/70 dark:bg-indigo-950/40 rounded-xl border border-indigo-100 dark:border-indigo-900/50 flex items-center justify-between">
+          <span class="text-xs font-bold text-slate-700 dark:text-slate-300">মোট হিসাবকৃত বিল:</span>
+          <span id="billTotalDisplay" class="text-lg font-black text-indigo-600 dark:text-indigo-400">৳ ০</span>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1">আদায় / পরিশোধ</label>
+            <input type="number" id="billPaidAmount" value="0" min="0" class="w-full px-3.5 py-2 text-sm bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">পরিশোধের মাধ্যম</label>
+            <select id="billPaymentMethod" class="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none">
+              <option value="নগদ (Cash)">নগদ (Cash)</option>
+              <option value="বিকাশ (bKash)">বিকাশ (bKash)</option>
+              <option value="নগদ (Nagad)">নগদ (Nagad)</option>
+              <option value="ব্যাংক ট্রান্সফার">ব্যাংক ট্রান্সফার</option>
+            </select>
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="AppHelpers.closeModal('createBillModal')" class="px-4 py-2 text-xs font-semibold rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100">বাতিল</button>
+          <button type="submit" class="px-5 py-2 text-xs font-semibold rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white shadow-md">সংরক্ষণ করুন</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 4. Add Maintenance Modal -->
+  <div id="addMaintenanceModal" class="modal fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-800 rounded-3xl p-6 max-w-md w-full border border-slate-200 dark:border-slate-700 shadow-2xl relative">
+      <button onclick="AppHelpers.closeModal('addMaintenanceModal')" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600">
+        <i class="fa-solid fa-xmark text-lg"></i>
+      </button>
+      <h3 class="text-lg font-bold mb-4">রক্ষণাবেক্ষণ ও মেরামত এন্ট্রি</h3>
+      <form id="maintenanceForm" onsubmit="MaintenanceModule.save(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold mb-1">সমস্যার বিবরণ *</label>
+          <input type="text" id="maintTitleInput" required placeholder="উদাঃ বাথরুমের পানির কল পরিবর্তন" class="w-full px-3.5 py-2 text-sm bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1">রুম / এলাকা *</label>
+            <select id="maintRoomSelect" required class="w-full px-3.5 py-2 text-sm bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">অগ্রাধিকার (Priority)</label>
+            <select id="maintPrioritySelect" class="w-full px-3.5 py-2 text-sm bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none">
+              <option value="সাধারণ">সাধারণ</option>
+              <option value="জরুরি">জরুরি</option>
+              <option value="অতি জরুরি">অতি জরুরি</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1">আনুমানিক খরচ (টাকা)</label>
+            <input type="number" id="maintCostInput" value="0" min="0" class="w-full px-3.5 py-2 text-sm bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">বর্তমান স্ট্যাটাস</label>
+            <select id="maintStatusSelect" class="w-full px-3.5 py-2 text-sm bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none">
+              <option value="পেন্ডিং">পেন্ডিং</option>
+              <option value="চলমান">চলমান</option>
+              <option value="সম্পন্ন">সম্পন্ন</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">অতিরিক্ত নোট</label>
+          <textarea id="maintNotesInput" rows="2" placeholder="মিস্ত্রি বা পার্টসের তথ্য..." class="w-full px-3.5 py-2 text-sm bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="AppHelpers.closeModal('addMaintenanceModal')" class="px-4 py-2 text-xs font-semibold rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100">বাতিল</button>
+          <button type="submit" class="px-5 py-2 text-xs font-semibold rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white shadow-md">সংরক্ষণ করুন</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 5. Payment Receipt / Money Receipt Print Modal -->
+  <div id="receiptModal" class="modal fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white text-slate-800 rounded-3xl p-6 sm:p-8 max-w-lg w-full max-h-[95vh] overflow-y-auto border border-slate-200 shadow-2xl relative">
+      <button onclick="AppHelpers.closeModal('receiptModal')" class="no-print absolute top-4 right-4 text-slate-400 hover:text-slate-600">
+        <i class="fa-solid fa-xmark text-lg"></i>
+      </button>
+
+      <div id="receiptPrintArea" class="bg-white text-slate-800">
+        <div class="text-center border-b border-dashed border-slate-300 pb-4 mb-4">
+          <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 mb-2">
+            <i class="fa-solid fa-hotel text-xl"></i>
+          </div>
+          <h2 class="text-2xl font-bold tracking-tight text-slate-900">নীড়নিবাস রেসিডেন্স</h2>
+          <p class="text-xs text-slate-500">বাড়ি নং ১২, রোড ৪, ধানমন্ডি, ঢাকা | হেল্পলাইন: ০১৭০০-০০০০০০</p>
+          <div class="inline-block mt-2 px-3 py-0.5 bg-slate-100 text-slate-700 rounded-full text-xs font-bold uppercase tracking-wider">
+            ভাড়া আদায়ের রসিদ / MONEY RECEIPT
+          </div>
+        </div>
+
+        <div class="flex justify-between items-center text-xs mb-4 bg-slate-50 p-3 rounded-xl border border-slate-100">
+          <div>
+            <p><span class="text-slate-500">রশিদ নং:</span> <strong id="receiptInvoiceNo" class="font-mono text-slate-900">#INV-101</strong></p>
+            <p><span class="text-slate-500">তারিখ:</span> <strong id="receiptDate">১০ অক্টোবর, ২০২৬</strong></p>
+          </div>
+          <div class="text-right">
+            <p><span class="text-slate-500">ভাড়ার মাস:</span> <strong id="receiptMonth" class="text-indigo-600">অক্টোবর ২০২৬</strong></p>
+            <p><span class="text-slate-500">স্ট্যাটাস:</span> <span id="receiptStatusBadge" class="font-bold text-emerald-600">পরিশোধিত</span></p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 text-xs mb-4">
+          <div>
+            <p class="text-slate-400">ভাড়াটিয়ার নাম</p>
+            <p id="receiptTenantName" class="font-bold text-sm text-slate-800">তানভীর আহমেদ</p>
+            <p id="receiptTenantPhone" class="text-slate-500">০১৭১১-২২৩৩৪৪</p>
+          </div>
+          <div class="text-right">
+            <p class="text-slate-400">রুম / ফ্ল্যাট নম্বর</p>
+            <p id="receiptRoomNumber" class="font-bold text-sm text-slate-800">ফ্ল্যাট ৩-এ (৪র্থ তলা)</p>
+            <p id="receiptPaymentMethod" class="text-slate-500">মাধ্যম: নগদ (Cash)</p>
+          </div>
+        </div>
+
+        <div class="border rounded-xl border-slate-200 overflow-hidden mb-4">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-100 text-slate-600 font-bold border-b border-slate-200">
+              <tr>
+                <th class="py-2.5 px-3">খাত / বিবরণ</th>
+                <th class="py-2.5 px-3 text-right">পরিমাণ</th>
+              </tr>
+            </thead>
+            <tbody id="receiptItemsBody" class="divide-y divide-slate-100 text-slate-700"></tbody>
+            <tfoot class="bg-slate-50 font-bold text-slate-900 border-t border-slate-200">
+              <tr>
+                <td class="py-2 px-3">সর্বমোট বিল</td>
+                <td id="receiptTotalAmount" class="py-2 px-3 text-right">৳ ১২,৫০০</td>
+              </tr>
+              <tr class="text-emerald-600">
+                <td class="py-1.5 px-3">আদায়কৃত টাকা</td>
+                <td id="receiptPaidAmount" class="py-1.5 px-3 text-right font-black">৳ ১২,৫০০</td>
+              </tr>
+              <tr class="text-rose-600 border-t border-slate-200">
+                <td class="py-1.5 px-3">অবশিষ্ট বকেয়া</td>
+                <td id="receiptDueAmount" class="py-1.5 px-3 text-right">৳ ০</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <div class="flex justify-between items-end pt-8 text-xs text-slate-500 border-t border-dashed border-slate-200">
+          <div class="text-center">
+            <div class="w-32 border-b border-slate-400 mb-1"></div>
+            <p>ভাড়াটিয়ার স্বাক্ষর</p>
+          </div>
+          <div class="text-center">
+            <div class="w-32 border-b border-slate-400 mb-1"></div>
+            <p>বাড়িওয়ালার স্বাক্ষর ও সিল</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="no-print mt-6 flex justify-end gap-2 border-t border-slate-100 pt-4">
+        <button onclick="AppHelpers.closeModal('receiptModal')" class="px-4 py-2 text-xs font-semibold rounded-xl border border-slate-300 hover:bg-slate-100">বন্ধ করুন</button>
+        <button onclick="window.print()" class="px-5 py-2 text-xs font-semibold rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white shadow-md flex items-center gap-1.5">
+          <i class="fa-solid fa-print"></i> রশিদ প্রিন্ট করুন
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed bottom-16 md:bottom-6 right-6 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ==================== MODULAR SCRIPTS ==================== -->
+  <script src="js/data/default-data.js"></script>
+  <script src="js/utils/helpers.js"></script>
+  <script src="js/services/auth.service.js"></script>
+  <script src="js/services/storage.service.js"></script>
+  <script src="js/modules/auth.js"></script>
+  <script src="js/modules/dashboard.js"></script>
+  <script src="js/modules/rooms.js"></script>
+  <script src="js/modules/tenants.js"></script>
+  <script src="js/modules/billing.js"></script>
+  <script src="js/modules/maintenance.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
